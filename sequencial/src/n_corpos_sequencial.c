@@ -47,45 +47,36 @@ void calcular_forcas(int pos, Corpo *corpos, double *fx, double *fy) {
   }
 }
 
-void simular_N_corpos(Corpo *corpos) {
-
-  Corpo novos_corpos[N];
+Corpo *simular_N_corpos(Corpo *corpos) {
+  Corpo *novos_corpos = (Corpo *)malloc(N * sizeof(Corpo));
 
   for (int i = 0; i < N_STEPS; i++) {
-
     for (int j = 0; j < N; j++) {
       Corpo corpo_atual = corpos[j];
-
       double fx, fy;
       calcular_forcas(j, corpos, &fx, &fy);
 
-      // Calcula aceleracao
-      double ax, ay;
-      ax = fx / corpo_atual.massa;
-      ay = fy / corpo_atual.massa;
+      double ax = fx / corpo_atual.massa;
+      double ay = fy / corpo_atual.massa;
+      double vx = corpo_atual.vel_x + ax * dt;
+      double vy = corpo_atual.vel_y + ay * dt;
 
-      // Calcula novas_velocidades
-      double vx, vy;
-      vx = corpo_atual.vel_x + ax * dt;
-      vy = corpo_atual.vel_y + ay * dt;
-
-      // Calcula novas_posicoes
-      double px, py;
-      px = corpo_atual.pos_x + vx * dt;
-      py = corpo_atual.pos_y + vy * dt;
-
-      // Atualiza novos corpos
-      novos_corpos[j].pos_x = px;
-      novos_corpos[j].pos_y = py;
+      novos_corpos[j].pos_x = corpo_atual.pos_x + vx * dt;
+      novos_corpos[j].pos_y = corpo_atual.pos_y + vy * dt;
       novos_corpos[j].massa = corpo_atual.massa;
       novos_corpos[j].vel_x = vx;
       novos_corpos[j].vel_y = vy;
     }
-    // Copio o resultado para corpos
-    for (int i = 0; i < N; i++) {
-      corpos[i] = novos_corpos[i];
-    }
+
+    // TRUQUE DE MESTRE: Troca de ponteiros em vez de cópia (O(1))
+    Corpo *temp = corpos;
+    corpos = novos_corpos;
+    novos_corpos = temp;
   }
+
+  free(novos_corpos);
+
+  return corpos;
 }
 
 int main(int argc, char *argv[]) {
@@ -108,7 +99,13 @@ int main(int argc, char *argv[]) {
   fscanf(arq_entrada, "%d", &N_STEPS);
   fscanf(arq_entrada, "%lf", &dt);
 
-  Corpo corpos[N];
+  Corpo *corpos = malloc(sizeof(Corpo) * N);
+
+  if (corpos == NULL) {
+    printf("Erro ao alocar memória!\n");
+    exit(1);
+  }
+
   for (int i = 0; i < N; i++) {
     fscanf(arq_entrada, "%lf %lf %lf %lf %lf", &corpos[i].massa,
            &corpos[i].pos_x, &corpos[i].pos_y, &corpos[i].vel_x,
@@ -123,7 +120,7 @@ int main(int argc, char *argv[]) {
   Temporizador tempo_total;
   iniciarTemporizador(&tempo_total);
 
-  simular_N_corpos(corpos);
+  corpos = simular_N_corpos(corpos);
 
   finalizarTemporizador(&tempo_total);
   printf("Tempo total de execução:\n");
@@ -146,6 +143,7 @@ int main(int argc, char *argv[]) {
             corpos[i].pos_x, corpos[i].pos_y, corpos[i].vel_x, corpos[i].vel_y);
   }
 
+  free(corpos);
   fclose(arq_saida);
   arq_saida = NULL;
   // Fim: gravação da saída

@@ -1,0 +1,347 @@
+--------------------------------------------------------------------------------
+-- Metadata
+--------------------------------------------------------------------------------
+Invocation:       /usr/bin/cg_annotate cachegrind.201397.out cachegrind.201398.out
+Command 1:        ./n_corpos_paralelo input/entrada_media.txt
+Command 2:        (same as Command 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Threshold:        0.1%
+Annotation:       on
+
+--------------------------------------------------------------------------------
+-- Summary
+--------------------------------------------------------------------------------
+Ir_____________________ 
+
+14,258,589,786 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+-- File:function summary
+--------------------------------------------------------------------------------
+  Ir___________________________  file:function
+
+< 12,404,267,087 (87.0%, 87.0%)  /home/arthurdetomi/Documents/UFSJ-Graduacao/UFSJ_2026_2/Computacao_Paralela/TP3/paralelo/src/n_corpos_paralelo.c:
+  12,398,400,000 (87.0%)           calcular_forcas
+
+<  1,670,779,793 (11.7%, 98.7%)  ???:
+   1,355,127,500  (9.5%)           ???
+     255,493,606  (1.8%)           opal_progress
+      29,216,597  (0.2%)           ompi_sync_wait_mt
+      21,671,056  (0.2%)           gzgets
+
+<     22,565,690  (0.2%, 98.9%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:
+      22,140,961  (0.2%)           __memcpy_avx_unaligned_erms
+
+<     18,636,673  (0.1%, 99.0%)  ./elf/./elf/dl-lookup.c:
+      16,004,167  (0.1%)           do_lookup_x
+
+--------------------------------------------------------------------------------
+-- Function:file summary
+--------------------------------------------------------------------------------
+  Ir___________________________  function:file
+
+> 12,398,400,000 (87.0%, 87.0%)  calcular_forcas:/home/arthurdetomi/Documents/UFSJ-Graduacao/UFSJ_2026_2/Computacao_Paralela/TP3/paralelo/src/n_corpos_paralelo.c
+
+>  1,356,541,092  (9.5%, 96.5%)  ???:
+   1,355,127,500  (9.5%)           ???
+
+>    255,493,606  (1.8%, 98.3%)  opal_progress:???
+
+>     29,216,597  (0.2%, 98.5%)  ompi_sync_wait_mt:???
+
+>     22,140,961  (0.2%, 98.6%)  __memcpy_avx_unaligned_erms:./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+>     21,671,056  (0.2%, 98.8%)  gzgets:???
+
+>     16,140,012  (0.1%, 98.9%)  do_lookup_x:
+      16,004,167  (0.1%)           ./elf/./elf/dl-lookup.c
+
+--------------------------------------------------------------------------------
+-- Annotated source file: ./elf/./elf/dl-lookup.c
+--------------------------------------------------------------------------------
+Unannotated because one or more of these original files are unreadable:
+- ./elf/./elf/dl-lookup.c
+
+--------------------------------------------------------------------------------
+-- Annotated source file: ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+--------------------------------------------------------------------------------
+Unannotated because one or more of these original files are unreadable:
+- ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+--------------------------------------------------------------------------------
+-- Annotated source file: /home/arthurdetomi/Documents/UFSJ-Graduacao/UFSJ_2026_2/Computacao_Paralela/TP3/paralelo/src/n_corpos_paralelo.c
+--------------------------------------------------------------------------------
+Ir___________________ 
+
+-- line 18 ----------------------------------------
+            .            double massa, vel_x, vel_y;
+            .          } Corpo;
+            .          
+            .          #define CONSTANTE_GRAVITACIONAL 6.67430e-11
+            .          
+            .          #define SOFTENING 1e-3
+            .          
+            .          double get_forca(double massa_i, double massa_j, double d, double r_cubo) {
+3,198,600,000 (22.4%)    return CONSTANTE_GRAVITACIONAL * ((massa_i * massa_j * d) / r_cubo);
+            .          }
+            .          
+      200,000  (0.0%)  void calcular_forcas(int pos, Corpo *corpos, double *fx, double *fy) {
+    1,200,000  (0.0%)    Corpo corpo_atual = corpos[pos];
+            .          
+      400,000  (0.0%)    *fx = *fy = 0.0;
+            .          
+1,601,000,000 (11.2%)    for (int i = 0; i < N; i++) {
+  800,000,000  (5.6%)      if (i == pos) {
+            .                continue;
+            .              }
+            .          
+            .              Corpo curr_corpo = corpos[i];
+            .          
+  799,600,000  (5.6%)      double dx = curr_corpo.pos_x - corpo_atual.pos_x;
+  799,600,000  (5.6%)      double dy = curr_corpo.pos_y - corpo_atual.pos_y;
+            .          
+2,399,000,000 (16.8%)      double r_quadrado = (dx * dx) + (dy * dy) + (SOFTENING * SOFTENING);
+            .          
+1,199,400,000  (8.4%)      double r_cubo = r_quadrado * sqrt(r_quadrado);
+            .          
+  799,600,000  (5.6%)      *fx += get_forca(corpo_atual.massa, curr_corpo.massa, dx, r_cubo);
+  799,600,000  (5.6%)      *fy += get_forca(corpo_atual.massa, curr_corpo.massa, dy, r_cubo);
+            .            }
+      200,000  (0.0%)  }
+            .          
+            8  (0.0%)  void criar_tipo_corpo(MPI_Datatype *tipo_corpo) {
+           12  (0.0%)    int blocos[5] = {1, 1, 1, 1, 1};
+            .          
+           12  (0.0%)    MPI_Aint deslocamentos[5] = {offsetof(Corpo, pos_x), offsetof(Corpo, pos_y),
+            .                                         offsetof(Corpo, massa), offsetof(Corpo, vel_x),
+            .                                         offsetof(Corpo, vel_y)};
+            .          
+            8  (0.0%)    MPI_Datatype tipos[5] = {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE,
+            .                                     MPI_DOUBLE};
+            .          
+           12  (0.0%)    MPI_Type_create_struct(5, blocos, deslocamentos, tipos, tipo_corpo);
+            .          
+            4  (0.0%)    MPI_Type_commit(tipo_corpo);
+           12  (0.0%)  }
+            .          
+            .          void simular_N_corpos(Corpo *corpos_local, int tamanho_local, int inicio,
+           34  (0.0%)                        int *lens, int *disps, MPI_Datatype tipo_corpo) {
+           10  (0.0%)    Corpo *corpos_global = malloc(N * sizeof(Corpo));
+           10  (0.0%)    Corpo *novos_corpos = malloc(tamanho_local * sizeof(Corpo));
+            .          
+            8  (0.0%)    if (corpos_global == NULL || novos_corpos == NULL) {
+            .              MPI_Abort(MPI_COMM_WORLD, 1);
+            .            }
+            .          
+          606  (0.0%)    for (int i = 0; i < N_STEPS; i++) {
+            .              // Todos os processos recebem o estado global atualizado.
+        1,800  (0.0%)      MPI_Allgatherv(corpos_local, tamanho_local, tipo_corpo, corpos_global, lens,
+            .                             disps, tipo_corpo, MPI_COMM_WORLD);
+            .          
+            .          // Cada processo atualiza somente seus próprios corpos.
+       14,400  (0.0%)  #pragma omp parallel for schedule(static)
+        5,600  (0.0%)      for (int j = 0; j < tamanho_local; j++) {
+            .                int indice_global = inicio + j;
+            .          
+    1,800,000  (0.0%)        Corpo corpo_atual = corpos_global[indice_global];
+            .          
+            .                double fx, fy;
+      400,000  (0.0%)        calcular_forcas(indice_global, corpos_global, &fx, &fy);
+            .          
+    1,000,000  (0.0%)        double ax = fx / corpo_atual.massa;
+            .                double ay = fy / corpo_atual.massa;
+            .          
+      800,400  (0.0%)        double vx = corpo_atual.vel_x + ax * dt;
+            .                double vy = corpo_atual.vel_y + ay * dt;
+            .          
+      600,000  (0.0%)        double px = corpo_atual.pos_x + vx * dt;
+            .                double py = corpo_atual.pos_y + vy * dt;
+            .          
+      200,000  (0.0%)        novos_corpos[j].pos_x = px;
+            .                novos_corpos[j].pos_y = py;
+      400,000  (0.0%)        novos_corpos[j].massa = corpo_atual.massa;
+            .                novos_corpos[j].vel_x = vx;
+      600,000  (0.0%)        novos_corpos[j].vel_y = vy;
+            .              }
+            .          
+            .              // Atualiza o estado local para o próximo passo.
+          800  (0.0%)      for (int j = 0; j < tamanho_local; j++) {
+          820  (0.0%)        corpos_local[j] = novos_corpos[j];
+            .              }
+            .            }
+            .          
+            4  (0.0%)    free(corpos_global);
+           10  (0.0%)    free(novos_corpos);
+           14  (0.0%)  }
+            .          
+           30  (0.0%)  int main(int argc, char *argv[]) {
+            .            int provided;
+            .          
+           10  (0.0%)    MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+            .          
+            6  (0.0%)    if (provided < MPI_THREAD_FUNNELED) {
+            .              MPI_Abort(MPI_COMM_WORLD, 1);
+            .            }
+            .            int size, rank;
+            .          
+            6  (0.0%)    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+            6  (0.0%)    MPI_Comm_size(MPI_COMM_WORLD, &size);
+            .          
+            .            // Inicio: Leitura da entrada
+            .            Corpo *corpos;
+            .          
+            .            MPI_Datatype tipo_corpo;
+            .          
+            8  (0.0%)    criar_tipo_corpo(&tipo_corpo);
+            .          
+           18  (0.0%)    if (rank == 0) {
+            2  (0.0%)      if (argc < 2) {
+            .                printf("Falta especificar o path do arquivo de entrada!\n");
+            .                MPI_Abort(MPI_COMM_WORLD, 1);
+            .              }
+            .          
+            1  (0.0%)      char *entrada_path = argv[1];
+            .          
+            4  (0.0%)      FILE *arq_entrada = fopen(entrada_path, "r");
+            .          
+            2  (0.0%)      if (arq_entrada == NULL) {
+            .                fprintf(stderr, "Arquivo de entrada inválido!\n");
+            .                MPI_Abort(MPI_COMM_WORLD, 1);
+            .              }
+            .          
+            8  (0.0%)      fscanf(arq_entrada, "%d", &N);
+            7  (0.0%)      fscanf(arq_entrada, "%d", &N_STEPS);
+            7  (0.0%)      fscanf(arq_entrada, "%lf", &dt);
+            .          
+            4  (0.0%)      corpos = malloc(N * sizeof(Corpo));
+            .          
+            2  (0.0%)      if (corpos == NULL) {
+            .                MPI_Abort(MPI_COMM_WORLD, 1);
+            .              }
+            .          
+       12,006  (0.0%)      for (int i = 0; i < N; i++) {
+       22,000  (0.0%)        fscanf(arq_entrada, "%lf %lf %lf %lf %lf", &corpos[i].massa,
+            .                       &corpos[i].pos_x, &corpos[i].pos_y, &corpos[i].vel_x,
+            .                       &corpos[i].vel_y);
+            .              }
+            .          
+            2  (0.0%)      fclose(arq_entrada);
+            .            }
+            .          
+           14  (0.0%)    MPI_Bcast(&N, 1, MPI_INT, 0, MPI_COMM_WORLD);
+           12  (0.0%)    MPI_Bcast(&N_STEPS, 1, MPI_INT, 0, MPI_COMM_WORLD);
+           12  (0.0%)    MPI_Bcast(&dt, 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+            .            // Fim: leitura da entrada
+            .          
+            .            // distribuição
+           76  (0.0%)    int lens[size], disps[size];
+            .          
+            2  (0.0%)    int quantidade = N;
+            .          
+           24  (0.0%)    for (int i = 0; i < size; i++) {
+            4  (0.0%)      lens[i] = quantidade / size;
+           10  (0.0%)      disps[i] = 0;
+            .            }
+            .          
+            .            int resto = quantidade % size;
+            .          
+            4  (0.0%)    for (int i = 0; i < resto; i++) {
+            .              lens[i]++;
+            .            }
+            .          
+            4  (0.0%)    disps[0] = 0;
+            .          
+           18  (0.0%)    for (int i = 1; i < size; i++) {
+            4  (0.0%)      disps[i] = disps[i - 1] + lens[i - 1];
+            .            }
+            .          
+            4  (0.0%)    int tamanho_local = lens[rank];
+            .          
+            4  (0.0%)    int inicio = disps[rank];
+            4  (0.0%)    int fim = inicio + tamanho_local - 1;
+           10  (0.0%)    Corpo *corpos_local = malloc(tamanho_local * sizeof(Corpo));
+            .          
+            4  (0.0%)    if (corpos_local == NULL) {
+            .              MPI_Abort(MPI_COMM_WORLD, 1);
+            .            }
+            .          
+           22  (0.0%)    MPI_Scatterv(corpos, lens, disps, tipo_corpo, corpos_local, tamanho_local,
+            .                         tipo_corpo, 0, MPI_COMM_WORLD);
+            .          
+            .            printf("Rank %d: Responsavel pelo intervalo [%d, %d]\n", rank, inicio, fim);
+            .          
+            .            // Inicio: simulação N corpos
+            4  (0.0%)    MPI_Barrier(MPI_COMM_WORLD);
+            .          
+            4  (0.0%)    double inicio_tempo = MPI_Wtime();
+            .          
+           14  (0.0%)    simular_N_corpos(corpos_local, tamanho_local, inicio, lens, disps,
+            .                             tipo_corpo);
+            .          
+            2  (0.0%)    double fim_tempo = MPI_Wtime();
+            .          
+            4  (0.0%)    double tempo_local = fim_tempo - inicio_tempo;
+            .            double tempo_total;
+            .          
+           18  (0.0%)    MPI_Reduce(&tempo_local, &tempo_total, 1, MPI_DOUBLE, MPI_MAX, 0,
+            .                       MPI_COMM_WORLD);
+            .          
+           10  (0.0%)    if (rank == 0) {
+            .              printf("Tempo total: %.6f segundos\n", tempo_total);
+            .            }
+            .          
+           22  (0.0%)    MPI_Gatherv(corpos_local, tamanho_local, tipo_corpo, corpos, lens, disps,
+            .                        tipo_corpo, 0, MPI_COMM_WORLD);
+            .          
+            .            // Fim: simulação N corpos
+            .          
+            .            // Inicio: gravação da saída
+            8  (0.0%)    if (rank == 0) {
+            4  (0.0%)      FILE *arq_saida = fopen(OUTPUT_PATH, "w");
+            .          
+            2  (0.0%)      if (arq_saida == NULL) {
+            .                printf("Falha ao gravar arquivo de saída!");
+            .                MPI_Finalize();
+            .                exit(1);
+            .              }
+            .          
+            .              fprintf(arq_saida, "%d\n", N);
+            .              fprintf(arq_saida, "%d\n", N_STEPS);
+            .              fprintf(arq_saida, "%lf\n", dt);
+        8,005  (0.0%)      for (int i = 0; i < N; i++) {
+            .                fprintf(arq_saida, "%lf %lf %lf %lf %lf\n", corpos[i].massa,
+            .                        corpos[i].pos_x, corpos[i].pos_y, corpos[i].vel_x,
+            .                        corpos[i].vel_y);
+            .              }
+            .          
+            2  (0.0%)      fclose(arq_saida);
+            .              arq_saida = NULL;
+            .            }
+            .            // Fim: gravação da saída
+            .          
+            4  (0.0%)    free(corpos_local);
+            .          
+            6  (0.0%)    if (rank == 0) {
+            3  (0.0%)      free(corpos);
+            .            }
+            .          
+            4  (0.0%)    MPI_Type_free(&tipo_corpo);
+            .          
+            2  (0.0%)    MPI_Finalize();
+            .            return 0;
+           24  (0.0%)  
+
+--------------------------------------------------------------------------------
+-- Annotation summary
+--------------------------------------------------------------------------------
+Ir____________________ 
+
+12,404,267,087 (87.0%)    annotated: files known & above threshold & readable, line numbers known
+             0            annotated: files known & above threshold & readable, line numbers unknown
+             0          unannotated: files known & above threshold & two or more non-identical
+    41,202,363  (0.3%)  unannotated: files known & above threshold & unreadable 
+   142,340,543  (1.0%)  unannotated: files known & below threshold
+ 1,670,779,793 (11.7%)  unannotated: files unknown
+
